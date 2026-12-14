@@ -247,7 +247,7 @@ static int gap_event_cb(struct ble_gap_event *event, void *arg)
             uint16_t conn = event->connect.conn_handle;
             if (g_connection_count >= g_connection_limit ||
                 !callbacks->on_connected || callbacks->on_connected(conn) != 0) {
-                int result = ble_gap_terminate(conn, BLE_ERR_REMOTE_USER_TERM_CONN);
+                int result = ble_gap_terminate(conn, BLE_ERR_REM_USER_CONN_TERM);
                 if (result != 0) ESP_LOGW(TAG, "Reject connection failed: %d", result);
                 return 0;
             }
@@ -401,7 +401,7 @@ static int esp32_send_indicate(uint16_t conn_id, uint16_t attr_handle,
 /** 主动断开指定连接。 */
 static int esp32_disconnect(uint16_t conn_id)
 {
-    return ble_gap_terminate(conn_id, BLE_ERR_REMOTE_USER_TERM_CONN);
+    return ble_gap_terminate(conn_id, BLE_ERR_REM_USER_CONN_TERM);
 }
 
 static const device_ble_ops_t g_ble_ops = {

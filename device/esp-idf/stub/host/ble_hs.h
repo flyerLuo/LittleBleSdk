@@ -28,7 +28,7 @@ char *ble_uuid_to_str(const ble_uuid_t *uuid, char *dst);
 #define BLE_HS_FOREVER 0x7fffffff
 #define BLE_HS_ENOMEM 1
 #define BLE_OWN_ADDR_PUBLIC 0
-#define BLE_ERR_REMOTE_USER_TERM_CONN 0x13
+#define BLE_ERR_REM_USER_CONN_TERM 0x13
 
 /* ---- mbuf ---- */
 struct os_mbuf;
