@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package device.protocol.v1;
+
+option java_package = "com.littleble.sdk.protocol";
+option java_outer_classname = "DeviceProto";
+option swift_prefix = "DBSDK";
+option optimize_for = LITE_RUNTIME;
+
+// 设备能力模型。连接后先执行 GET_CAPABILITIES，不要凭名称/型号猜测能力。
+message DeviceCapabilities {
+  string product_id = 1;
+  string model = 2;
+  string hardware_revision = 3;
+  uint32 protocol_major = 4;
+  uint32 protocol_minor = 5;
+  repeated string features = 6; // 如 "vehicle.status" / "ota.firmware"
+  uint32 max_message_size = 7;
+  uint32 max_connections = 8;
+  bool supports_ota = 9;
+  bool supports_config_revision = 10;
+}
+
+// 设备基础信息。
+message DeviceInfo {
+  string manufacturer = 1;
+  string model = 2;
+  string serial_number = 3;
+  string hardware_revision = 4;
+  string firmware_version = 5;
+  string software_version = 6;
+}
+
+// 设备状态快照（GET_STATUS 响应）。
+message DeviceStatus {
+  uint64 timestamp_ms = 1;
+  bytes state = 2; // 按能力/业务解析为具体状态结构
+}

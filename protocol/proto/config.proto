@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package device.protocol.v1;
+
+option java_package = "com.littleble.sdk.protocol";
+option java_outer_classname = "ConfigProto";
+option swift_prefix = "DBSDK";
+option optimize_for = LITE_RUNTIME;
+
+// 配置快照。设备端是运行时配置的最终权威来源。
+message ConfigSnapshot {
+  uint64 revision = 1;
+  uint64 updated_at = 2;
+  repeated ConfigEntry entries = 3;
+}
+
+message ConfigEntry {
+  string key = 1;
+  bytes value = 2;
+  uint32 value_type = 3; // 值类型：如 1=string, 2=int, 3=bytes ...
+}
+
+// 写入配置，携带期望 revision 做乐观并发控制。
+message SetConfigCommand {
+  uint64 expected_revision = 1;
+  repeated ConfigEntry changes = 2;
+}
+
+message ConfigResult {
+  uint64 new_revision = 1;
+  ErrorCodeStatus status = 2;
+}
+
+message ErrorCodeStatus {
+  int32 code = 1;
+}

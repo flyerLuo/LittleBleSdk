@@ -1,0 +1,30 @@
+#ifndef DEVICE_UUID_REGISTRY_H
+#define DEVICE_UUID_REGISTRY_H
+
+/*
+ * Vendor UUID 注册表（统一协议真源）。
+ *
+ * 注意：以下 UUID 仅用于开发阶段。正式产品必须由企业生成并管理自己的
+ * UUID 分配表，未经核验不得直接作为商业产品最终值。
+ */
+
+/* Vendor Main Service */
+#define UUID_VENDOR_MAIN_SERVICE     "A4D10000-7B2C-4F6A-9D31-5E8C0B7A1000"
+
+/* Vendor Main Service — Characteristics */
+#define UUID_CHAR_CAPABILITIES       "A4D10001-7B2C-4F6A-9D31-5E8C0B7A1000"
+#define UUID_CHAR_COMMAND            "A4D10002-7B2C-4F6A-9D31-5E8C0B7A1000"
+#define UUID_CHAR_RESPONSE           "A4D10003-7B2C-4F6A-9D31-5E8C0B7A1000"
+#define UUID_CHAR_EVENT              "A4D10004-7B2C-4F6A-9D31-5E8C0B7A1000"
+#define UUID_CHAR_TELEMETRY          "A4D10005-7B2C-4F6A-9D31-5E8C0B7A1000"
+#define UUID_CHAR_BULK_RX            "A4D10006-7B2C-4F6A-9D31-5E8C0B7A1000"
+#define UUID_CHAR_BULK_TX            "A4D10007-7B2C-4F6A-9D31-5E8C0B7A1000"
+#define UUID_CHAR_AUTH               "A4D10008-7B2C-4F6A-9D31-5E8C0B7A1000"
+
+/* 标准 SIG Service（由协议栈提供） */
+#define UUID_GENERIC_ACCESS          0x1800
+#define UUID_GENERIC_ATTRIBUTE       0x1801
+#define UUID_DEVICE_INFORMATION      0x180A
+#define UUID_BATTERY                 0x180F
+
+#endif /* DEVICE_UUID_REGISTRY_H */

@@ -1,0 +1,75 @@
+syntax = "proto3";
+
+package device.protocol.v1;
+
+option java_package = "com.littleble.sdk.protocol";
+option java_outer_classname = "CommonProto";
+option swift_prefix = "DBSDK";
+option optimize_for = LITE_RUNTIME;
+
+// 统一消息信封。payload 根据 type 解析为对应消息。
+message Envelope {
+  uint32 protocol_major = 1;
+  uint32 protocol_minor = 2;
+  uint32 request_id = 3;
+  MessageType type = 4;
+  uint64 device_counter = 5; // 单调计数器，用于防重放
+  bytes payload = 6;
+  bytes auth_tag = 7;        // AEAD 认证标签
+}
+
+enum MessageType {
+  MESSAGE_TYPE_UNSPECIFIED = 0;
+  HELLO = 1;
+  AUTH_START = 2;
+  AUTH_FINISH = 3;
+  GET_CAPABILITIES = 4;
+  GET_DEVICE_INFO = 5;
+  GET_STATUS = 6;
+  SET_CONFIG = 7;
+  GET_CONFIG = 8;
+  EXEC_ACTION = 9;
+  SUBSCRIBE = 10;
+  DIAGNOSTIC_READ = 11;
+  OTA_PREPARE = 20;
+  OTA_START = 21;
+  OTA_DATA = 22;
+  OTA_QUERY = 23;
+  OTA_FINISH = 24;
+  OTA_ABORT = 25;
+  RESPONSE = 100;
+  EVENT = 101;
+  TELEMETRY = 102;
+}
+
+// 统一业务错误码。需区分平台错误与设备业务错误。
+enum ErrorCode {
+  OK = 0;
+  INVALID_ARGUMENT = 1001;
+  UNSUPPORTED_COMMAND = 1002;
+  UNSUPPORTED_VERSION = 1003;
+  DEVICE_BUSY = 1004;
+  NOT_READY = 1005;
+  TIMEOUT = 1006;
+  AUTH_REQUIRED = 1007;
+  AUTH_FAILED = 1008;
+  PERMISSION_DENIED = 1009;
+  REPLAY_DETECTED = 1010;
+  CONFIG_CONFLICT = 1011;
+  INVALID_STATE = 1012;
+  CHECKSUM_FAILED = 1013;
+  INSUFFICIENT_RESOURCE = 1014;
+  RATE_LIMITED = 1015;
+  OTA_INCOMPATIBLE = 1016;
+  OTA_VERIFY_FAILED = 1017;
+  OTA_RESUME_UNAVAILABLE = 1018;
+  INTERNAL_ERROR = 1099;
+}
+
+// 通用响应。携带对 request_id 的对应结果。
+message Response {
+  uint32 request_id = 1;
+  ErrorCode code = 2;
+  string message = 3;
+  bytes result = 4; // 按命令类型解析
+}

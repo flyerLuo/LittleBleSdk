@@ -1,0 +1,21 @@
+# Device SDK Zephyr 配置
+
+config DEVICE_SDK
+	bool "LittleBle Device SDK"
+	depends on BT
+	help
+	  Enable the LittleBle Device SDK.
+
+config DEVICE_SDK_AUTH
+	bool "Enable application-layer authentication"
+	depends on DEVICE_SDK
+	default y
+
+config DEVICE_SDK_OTA
+	bool "Enable OTA support"
+	depends on DEVICE_SDK
+
+config DEVICE_SDK_MAX_CONNECTIONS
+	int "Maximum concurrent connections"
+	depends on DEVICE_SDK
+	default 1

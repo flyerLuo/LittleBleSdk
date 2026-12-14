@@ -1,0 +1,72 @@
+syntax = "proto3";
+
+package device.protocol.v1;
+
+option java_package = "com.littleble.sdk.protocol";
+option java_outer_classname = "OtaProto";
+option swift_prefix = "DBSDK";
+option optimize_for = LITE_RUNTIME;
+
+// 固件 Manifest（由可信发布系统签名）。
+message FirmwareManifest {
+  string product_id = 1;
+  string hardware_revision_min = 2;
+  string hardware_revision_max = 3;
+  string firmware_version = 4;
+  uint32 protocol_major = 5;
+  uint32 protocol_minor = 6;
+  uint32 image_size = 7;
+  bytes sha256 = 8;
+  uint32 security_version = 9;
+  string signature_algorithm = 10;
+  bytes signature = 11;
+}
+
+message OtaPrepare {
+  FirmwareManifest manifest = 1;
+}
+
+message OtaStart {
+  bytes session_id = 1;
+  uint32 offset = 2; // 断点续传起始偏移
+}
+
+message OtaData {
+  bytes session_id = 1;
+  uint32 offset = 2;
+  bytes chunk = 3;
+}
+
+message OtaQuery {
+  bytes session_id = 1;
+}
+
+// 设备端返回的 OTA 进度与可恢复 offset。
+message OtaProgress {
+  bytes session_id = 1;
+  uint32 received_offset = 2;
+  uint32 total_size = 3;
+  OtaState state = 4;
+}
+
+enum OtaState {
+  OTA_STATE_UNSPECIFIED = 0;
+  IDLE = 1;
+  PREPARED = 2;
+  RECEIVING = 3;
+  PAUSED = 4;
+  VERIFYING = 5;
+  READY_TO_INSTALL = 6;
+  INSTALLING = 7;
+  CONFIRMING = 8;
+  SUCCESS = 9;
+  FAILED = 10;
+}
+
+message OtaFinish {
+  bytes session_id = 1;
+}
+
+message OtaAbort {
+  bytes session_id = 1;
+}

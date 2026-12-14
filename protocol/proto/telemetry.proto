@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package device.protocol.v1;
+
+option java_package = "com.littleble.sdk.protocol";
+option java_outer_classname = "TelemetryProto";
+option swift_prefix = "DBSDK";
+option optimize_for = LITE_RUNTIME;
+
+// 高频状态 / 传感器遥测。允许按业务策略合并或丢弃过期采样。
+message Telemetry {
+  uint64 timestamp_ms = 1;
+  uint32 sequence = 2;       // 单调递增序号
+  string topic = 3;          // 遥测主题，如 "telemetry.vehicle"
+  bytes sample = 4;          // 按主题解析为具体采样结构
+}
+
+// 设备事件 / 告警（关键事件，不可随意丢弃）。
+message Event {
+  uint64 timestamp_ms = 1;
+  uint32 event_id = 2;
+  string type = 3;           // 如 "event.alarm"
+  bytes payload = 4;
+}
+
+// 批量数据推流（Bulk TX）。
+message BulkChunk {
+  uint32 transaction_id = 1;
+  uint32 fragment_index = 2;
+  uint32 flags = 3;          // START / END / ACK_REQUIRED / ERROR
+  bytes payload = 4;
+}

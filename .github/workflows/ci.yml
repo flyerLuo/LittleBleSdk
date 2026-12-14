@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile/android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verify Android SDK and Sample
+        run: |
+          bash gradlew --no-daemon \
+            :bluetooth-sdk:assembleRelease \
+            :bluetooth-sdk:testDebugUnitTest \
+            :bluetooth-sdk:testReleaseUnitTest \
+            :bluetooth-sdk:lintRelease \
+            :sample:assembleDebug :sample:lintDebug \
+            :bluetooth-sdk:releaseRepositoryZip
+      - name: Verify published dependency with R8
+        run: bash gradlew -p publication-test --no-daemon assembleRelease
+      - name: Upload preview artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: littleble-android-preview
+          if-no-files-found: error
+          path: |
+            mobile/android/bluetooth-sdk/build/outputs/aar/bluetooth-sdk-release.aar
+            mobile/android/build/distributions/*-maven.zip
+      - name: Upload verification reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: littleble-android-reports
+          if-no-files-found: ignore
+          path: |
+            mobile/android/bluetooth-sdk/build/reports/
+            mobile/android/bluetooth-sdk/build/test-results/
+            mobile/android/sample/build/reports/
+
+  device-c:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S device/common -B build/device
+      - name: Build
+        run: cmake --build build/device
+      - name: Test
+        run: ctest --test-dir build/device --output-on-failure
+
+  device-esp-idf:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        target: [esp32, esp32c3]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build NimBLE peripheral example
+        run: |
+          docker run --rm -v "$PWD:/project" -w /project/device/esp-idf/example \
+            -e IDF_TARGET=${{ matrix.target }} espressif/idf:v5.4.4 idf.py build
+
+  # TODO: iOS 构建需 macOS runner，且依赖 SwiftProtobuf
+  # ios:
+  #   runs-on: macos-14
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - run: cd mobile/ios/DeviceBluetoothSDK && swift build

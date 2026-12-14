@@ -1,0 +1,90 @@
+# --- Android / Gradle ---
+*.iml
+.gradle/
+build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.aar
+mobile/android/bluetooth-sdk/src/main/proto/
+
+# --- Kotlin ---
+.kotlin/
+
+# --- IDE ---
+.idea/
+*.ipr
+*.iws
+.vscode/
+.DS_Store
+
+# --- Swift / iOS ---
+.build/
+DerivedData/
+*.xcuserstate
+Package.resolved
+.swiftpm/
+
+# --- C / CMake ---
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+*.o
+*.a
+*.so
+*.exe
+compile_commands.json
+
+# --- Python / 工具链 ---
+.venv/
+__pycache__/
+*.pyc
+tools/protocol-cli/generated/
+protocol/generated/
+test/protocol/golden/generated/
+
+# --- 通用 ---
+*.log
+*.swp
+.DS_Store
+
+# Local credentials and signing material
+.env
+.env.*
+!.env.example
+secrets.properties
+key.properties
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.p8
+*.key
+*.pem
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+
+# BLE captures and memory dumps
+*.pcap
+*.pcapng
+*.btsnoop
+btsnoop_hci.log
+*.hprof
+
+# Local implementation plans
+**/docs/superpowers/plans/
+
+# Internal specification and platform docs (not published to GitHub)
+/AGENTS.md
+/docs/
+/mobile/android/README.md
+/mobile/android/PUBLISHING.md
+/mobile/android/sample/README.md
+/mobile/ios/README.md
+/mobile/ios/PUBLISHING.md

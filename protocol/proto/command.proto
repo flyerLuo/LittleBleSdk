@@ -1,0 +1,58 @@
+syntax = "proto3";
+
+package device.protocol.v1;
+
+option java_package = "com.littleble.sdk.protocol";
+option java_outer_classname = "CommandProto";
+option swift_prefix = "DBSDK";
+option optimize_for = LITE_RUNTIME;
+
+// 会话初始化 / 握手。
+message Hello {
+  bytes client_nonce = 1;
+  uint32 protocol_major = 2;
+  uint32 protocol_minor = 3;
+}
+
+message HelloAck {
+  bytes device_nonce = 1;
+  string device_id = 2;
+  bytes certificate = 3; // 设备证书（DER）
+}
+
+// 应用层认证（ECDH challenge-response）。
+message AuthStart {
+  bytes client_ephemeral_public_key = 1;
+}
+
+message AuthChallenge {
+  bytes device_ephemeral_public_key = 1;
+  bytes signature = 2;
+}
+
+message AuthFinish {
+  bytes proof = 1;
+}
+
+message AuthOk {
+  bytes session_id = 1;
+  repeated string permissions = 2;
+}
+
+// 执行设备动作（EXEC_ACTION）。
+message ExecAction {
+  string action_id = 1;
+  bytes arguments = 2;   // 按动作类型解析
+  bytes idempotency_key = 3; // 幂等键，避免重试导致重复动作
+}
+
+// 订阅数据类型与频率（SUBSCRIBE）。
+message Subscribe {
+  repeated string topics = 1; // 如 "telemetry.vehicle" / "event.alarm"
+  uint32 interval_ms = 2;
+}
+
+// 诊断读取（DIAGNOSTIC_READ）。
+message DiagnosticRead {
+  repeated string codes = 1;
+}
