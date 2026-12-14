@@ -1,23 +1,30 @@
 # LittleBleSdk
 
-LittleBleSdk 是一套面向 Android 的蓝牙（BLE）客户端 SDK，提供通用 GATT 通信与 LittleBle 协议会话能力。
+[![JitPack](https://jitpack.io/v/flyerLuo/LittleBleSdk.svg)](https://jitpack.io/#flyerLuo/LittleBleSdk)
+[![CI](https://github.com/flyerLuo/LittleBleSdk/actions/workflows/ci.yml/badge.svg)](https://github.com/flyerLuo/LittleBleSdk/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![API](https://img.shields.io/badge/API-24%2B-brightgreen.svg)](https://developer.android.com/about/versions/nougat)
 
-## 项目能力
+English | [简体中文](README_CN.md)
 
-- **设备扫描与过滤**：支持按服务 UUID、Bluetooth SIG 厂商编号、设备名称前缀过滤；内置结果去重、RSSI 平滑与扫描超时控制，停止收集或主动取消即可停止扫描。
-- **连接与会话管理**：封装平台 BLE 状态机，自动完成连接、服务发现、MTU/CCCD 协商与设备能力查询；普通 BLE 外设进入 `CONNECTED` 状态，支持 LittleBle 协议的设备握手完成后进入 `READY` 状态（表示能力协商完成）；支持断连清理与策略重连。
-- **可用性与权限检测**：提供蓝牙硬件支持、系统开关、定位服务（Android 11 及以下）及运行时权限的即时检测接口，权限申请与系统引导由宿主 App 自主控制。
-- **通用 GATT 通信**：支持获取已发现的服务与特征列表、订阅/取消订阅原始通知，以及单次有响应或无响应写入。
-- **LittleBle 协议会话**：支持读取设备状态快照与配置快照、主题订阅、诊断数据读取、OTA 进度查询、白名单内的通用 Protobuf 命令发送，以及遥测数据流、关键事件流和原始通知流接收。
-- **分片与校验传输**：协议消息自动分片与重组，内置序号、总长度与 CRC32 校验，以及有界缓存与过期清理机制。
+**LittleBleSdk** is an open-source **Android BLE (Bluetooth Low Energy) client SDK** built with **Kotlin Coroutines and Flow**. It wraps Android's `BluetoothGatt` into a clean, suspend/Flow API supporting both standard GATT communication and structured LittleBle protocol sessions.
 
-## Android 集成
+## Capabilities
 
-环境要求：Android API 24+、JDK 17、Kotlin/JVM 17。
+- **BLE Scanning & Filtering**: Filter peripherals by service UUID, Bluetooth SIG manufacturer ID, or device name prefix; includes result deduplication, RSSI smoothing, and scan timeout control (10s default). Canceling or stopping Flow collection automatically stops scanning.
+- **Connection & Session State Machine**: Encapsulates the Android BLE lifecycle, sequentially handling connection, service discovery, MTU/CCCD negotiation, and capability handshake. Standard BLE devices reach `CONNECTED`; LittleBle protocol devices reach `READY` (indicating capability negotiation is complete). Supports automatic cleanup on disconnect and configurable exponential backoff reconnect (`ReconnectPolicy`).
+- **Availability & Permission Checks**: Provides instant checks (`isBleSupported()`, `checkAvailability()`) for BLE hardware support, Bluetooth adapter state, location services (Android 11 and below), and runtime permissions (Android 12+ `BLUETOOTH_SCAN` / `BLUETOOTH_CONNECT`), leaving permission UI prompts fully under the host app's control.
+- **Standard GATT Communication**: Inspect discovered `gattServices` and `gattCharacteristics`, enable/disable raw notifications (`setNotifications`), perform single write-with-response or write-without-response operations (`writeCharacteristic`), and encode/decode HEX or UTF-8 payloads with `GattPayloadCodec`.
+- **LittleBle Protocol Sessions**: Read device status and configuration snapshots, subscribe to telemetry topics, read diagnostic metrics, query OTA progress, and send allowlisted Protobuf commands, with dedicated streams for high-frequency `telemetry`, critical `events`, and raw `notifications`.
+- **Fragmented & Verified Transport**: Automatic message fragmentation and reassembly with sequence numbers, total length validation, CRC32 integrity verification, bounded buffers, and expiration cleanup.
 
-### 1. 添加 JitPack 仓库
+## Android Integration
 
-在宿主项目的 `settings.gradle.kts` 中添加 JitPack 仓库：
+Requirements: **Android API 24+**, **JDK 17**, **Kotlin/JVM 17**.
+
+### 1. Add the JitPack repository
+
+Add JitPack to your root `settings.gradle.kts`:
 
 ```kotlin
 dependencyResolutionManagement {
@@ -29,23 +36,23 @@ dependencyResolutionManagement {
 }
 ```
 
-### 2. 添加 SDK 依赖
+### 2. Add the SDK dependency
 
-在 App 模块的 `build.gradle.kts` 中添加依赖（将版本号替换为实际发布的 Git Tag）：
+Add LittleBleSdk to your app module's `build.gradle.kts` (replace the version with the latest Git Tag / Release):
 
 ```kotlin
 dependencies {
-    implementation("com.github.flyerLuo:LittleBleSdk:0.1.0-alpha01")
+    implementation("com.github.flyerLuo:LittleBleSdk:1.0.0")
 }
 ```
 
-### 3. 权限说明
+### 3. Permissions
 
-SDK 清单已声明 BLE 所需权限（包括 Android 12+ 的 `BLUETOOTH_SCAN`、`BLUETOOTH_CONNECT` 及 Android 11 及以下的蓝牙与定位权限）。运行时权限申请与蓝牙开关引导由宿主 App 自行处理。
+The SDK manifest already declares the required BLE permissions (`BLUETOOTH_SCAN` and `BLUETOOTH_CONNECT` for Android 12+, plus legacy Bluetooth and location permissions for Android 11 and below). Request runtime permissions and prompt users to enable Bluetooth in your host app according to `checkAvailability()`.
 
-## 使用与调用示例
+## Usage Examples (Kotlin)
 
-### 1. 初始化与可用性检查
+### 1. Initialize & Check Availability
 
 ```kotlin
 import com.littleble.sdk.api.BleAvailability
@@ -57,17 +64,17 @@ val sdk = BleSdk.initialize(applicationContext, BleSdkConfig())
 
 val supported = sdk.isBleSupported()
 when (val availability = sdk.checkAvailability(BleOperation.SCAN)) {
-    BleAvailability.Available -> { /* 可以开始扫描 */ }
-    BleAvailability.Unsupported -> { /* 设备不支持 BLE */ }
-    BleAvailability.BluetoothDisabled -> { /* 引导用户开启蓝牙 */ }
-    BleAvailability.LocationServicesDisabled -> { /* Android 11 及以下引导开启定位服务 */ }
+    BleAvailability.Available -> { /* Ready to scan */ }
+    BleAvailability.Unsupported -> { /* Device does not support BLE */ }
+    BleAvailability.BluetoothDisabled -> { /* Prompt user to enable Bluetooth */ }
+    BleAvailability.LocationServicesDisabled -> { /* Prompt user to enable Location on Android 11 and below */ }
     is BleAvailability.PermissionRequired -> {
-        // 向用户申请缺失权限：availability.permissions
+        // Request missing runtime permissions: availability.permissions
     }
 }
 ```
 
-### 2. 扫描与连接
+### 2. Scan & Connect
 
 ```kotlin
 import com.littleble.sdk.api.DeviceSession
@@ -78,18 +85,18 @@ import kotlinx.coroutines.flow.first
 suspend fun scanAndConnect(sdk: BleSdk): DeviceSession {
     val filter = ScanFilter(
         serviceUuid = DeviceUuids.MAIN_SERVICE,
-        // 可选：manufacturerId = 0x004C, namePrefix = "MyDevice"
+        // Optional: manufacturerId = 0x004C, namePrefix = "MyDevice"
     )
     val device = sdk.scan(filter).first()
 
-    // 连接前可按需调用 sdk.checkAvailability(BleOperation.CONNECT)
+    // Optionally call sdk.checkAvailability(BleOperation.CONNECT) before connecting
     return sdk.connect(device.id) { stage ->
-        // 连接阶段：CONNECT / DISCOVER_SERVICES / MTU / SUBSCRIBE / CAPABILITIES
+        // Connection stages: CONNECT / DISCOVER_SERVICES / MTU / SUBSCRIBE / CAPABILITIES
     }.getOrThrow()
 }
 ```
 
-### 3. 通用 GATT 读写与通知
+### 3. Standard GATT Read/Write & Notifications
 
 ```kotlin
 import kotlinx.coroutines.CoroutineScope
@@ -102,11 +109,11 @@ suspend fun useRawGatt(
     rxCharUuid: String,
     txCharUuid: String,
 ) {
-    // 查看已发现的服务与特征
+    // Inspect discovered GATT services and characteristics
     val services = session.gattServices
     val characteristics = session.gattCharacteristics
 
-    // 订阅通知并接收数据
+    // Subscribe to notifications and collect incoming payloads
     session.setNotifications(serviceUuid, txCharUuid, enabled = true)
     val job = scope.launch {
         session.notifications.collect { notification ->
@@ -114,7 +121,7 @@ suspend fun useRawGatt(
         }
     }
 
-    // 单次写入特征值（支持有响应 / 无响应）
+    // Write characteristic value (with or without response)
     session.writeCharacteristic(
         serviceUuid = serviceUuid,
         characteristicUuid = rxCharUuid,
@@ -122,13 +129,13 @@ suspend fun useRawGatt(
         withResponse = true,
     )
 
-    // 取消订阅
+    // Unsubscribe when done
     session.setNotifications(serviceUuid, txCharUuid, enabled = false)
     job.cancel()
 }
 ```
 
-### 4. LittleBle 协议会话调用
+### 4. LittleBle Protocol Session
 
 ```kotlin
 import com.littleble.sdk.api.DiagnosticRead
@@ -138,27 +145,27 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 suspend fun useProtocolSession(session: DeviceSession, scope: CoroutineScope) {
-    // 读取能力、状态与配置快照
+    // Read negotiated capabilities, device status, and config snapshot
     val capabilities = session.capabilities
     val status = session.getStatus()
     val config = session.getConfig()
 
-    // 订阅遥测与读取诊断数据
+    // Subscribe to telemetry topics and read diagnostics
     session.execute(SubscribeCommand(topics = listOf("battery"), intervalMs = 1000))
     val diagResult = session.execute(DiagnosticRead(codes = listOf("temp")))
 
-    // 查询 OTA 进度与发送通用协议命令
+    // Query OTA progress and send allowlisted protocol commands
     val otaProgress = session.queryOta()
     val deviceInfo = session.sendCommand(MessageTypes.GET_DEVICE_INFO, ByteArray(0))
 
-    // 监听连接状态、遥测流与关键事件流
-    scope.launch { session.connectionState.collect { state -> /* 处理连接状态 */ } }
-    scope.launch { session.telemetry.collect { sample -> /* 处理高频遥测 */ } }
-    scope.launch { session.events.collect { event -> /* 处理关键事件 */ } }
+    // Observe connection state, telemetry stream, and critical events stream
+    scope.launch { session.connectionState.collect { state -> /* Handle connection state */ } }
+    scope.launch { session.telemetry.collect { sample -> /* Handle telemetry stream */ } }
+    scope.launch { session.events.collect { event -> /* Handle critical events */ } }
 }
 ```
 
-### 5. 断开连接与释放资源
+### 5. Disconnect & Release Resources
 
 ```kotlin
 session.disconnect()
